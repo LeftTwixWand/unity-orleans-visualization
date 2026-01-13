@@ -16,13 +16,13 @@ public class SynapseInfo
 [Serializable]
 public class PositionInfo
 {
-    public float X;
-    public float Y;
-    public float Z;
+    public float x;
+    public float y;
+    public float z;
 
     public Vector3 ToUnityVector3()
     {
-        return new Vector3(X, Y, Z);
+        return new Vector3(x, y, z);
     }
 }
 
