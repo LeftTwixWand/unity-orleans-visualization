@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__unity__*",
+      "Bash(git:*)",
+      "Bash(dotnet:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true
+}
