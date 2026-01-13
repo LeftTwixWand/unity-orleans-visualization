@@ -1,38 +1,68 @@
-# Unity MCP Setup for Claude Code
+# Unity MCP Setup - UnityAssistant Project
 
-This Unity project is now configured to use the Unity MCP (Model Context Protocol) server with Claude Code.
+This Unity project is configured to use **MCP Unity** by CoderGamester to enable Claude Code to interact directly with Unity Editor.
 
-## What is Unity MCP?
+## Overview
 
-The Unity MCP server (`@modelcontextprotocol/server-unity`) provides Claude Code with direct access to Unity-specific operations, allowing AI-assisted development within Unity projects.
+**MCP Unity** creates a bridge between Claude Code and Unity Editor:
+
+```
+Claude Code → Node.js MCP Server → WebSocket (port 8090) → Unity Editor
+```
+
+## Installation Status
+
+### ✅ MCP Server Configuration - COMPLETE
+
+The Node.js MCP server is configured and ready:
+
+- **Server Location:** `E:\sources\ToDelete\.mcp-unity\Server~\build\index.js`
+- **Configuration File:** `.mcp.json` (in this directory)
+- **Permissions:** Configured in `.claude/settings.local.json`
+
+### ⚠️ Unity Editor Package - ACTION REQUIRED
+
+You must install the Unity Editor package to enable the WebSocket server:
+
+1. **Open this project in Unity Editor**
+
+2. **Install via Package Manager:**
+   - `Window > Package Manager`
+   - Click `+` button (top-left)
+   - Select `Add package from git URL...`
+   - Enter: `https://github.com/CoderGamester/mcp-unity.git`
+   - Click `Add`
+
+3. **Verify Installation:**
+   - Check that menu `Tools > MCP Unity > Server Window` appears
+   - This confirms the package is installed correctly
 
 ## Configuration Files
 
 ### `.mcp.json`
-Located in the project root, this file configures the Unity MCP server:
-
 ```json
 {
   "mcpServers": {
-    "unity": {
-      "command": "npx",
+    "mcp-unity": {
+      "command": "node",
       "args": [
-        "-y",
-        "@modelcontextprotocol/server-unity"
-      ]
+        "E:\\sources\\ToDelete\\.mcp-unity\\Server~\\build\\index.js"
+      ],
+      "env": {
+        "UNITY_PORT": "8090",
+        "UNITY_REQUEST_TIMEOUT": "10000"
+      }
     }
   }
 }
 ```
 
 ### `.claude/settings.local.json`
-Project-specific Claude Code settings with Unity MCP permissions:
-
 ```json
 {
   "permissions": {
     "allow": [
-      "mcp__unity__*",
+      "mcp__mcp-unity__*",
       "Bash(git:*)",
       "Bash(dotnet:*)"
     ]
@@ -43,86 +73,165 @@ Project-specific Claude Code settings with Unity MCP permissions:
 
 ## How to Use
 
-1. **Restart Claude Code** or navigate to this directory to load the MCP server:
-   ```bash
-   cd E:\sources\ToDelete\UnityAssistant
-   ```
+### Step 1: Start Unity Editor
 
-2. **Verify MCP Server is Running:**
-   - Claude Code will automatically start the Unity MCP server when entering this directory
-   - Look for Unity MCP tools in the available tools list
+1. Open this project in Unity Editor
+2. Go to `Tools > MCP Unity > Server Window`
+3. Click `Start Server`
+4. Verify status shows "Server Running" on port 8090
 
-3. **Unity MCP Features** (when server is active):
-   - Unity project analysis
-   - Scene hierarchy inspection
-   - GameObject manipulation
-   - Script generation and modification
-   - Asset management
-   - Unity API assistance
+### Step 2: Use Claude Code
 
-## Troubleshooting
+Open Claude Code from the parent directory:
 
-### MCP Server Not Loading
+```bash
+cd E:\sources\ToDelete
+claude
+```
 
-**Issue:** Unity MCP tools not available
+Or from this directory:
 
-**Solutions:**
-1. Ensure Node.js and npx are installed:
-   ```bash
-   node --version
-   npx --version
-   ```
+```bash
+cd E:\sources\ToDelete\UnityAssistant
+claude
+```
 
-2. Restart Claude Code in this directory
+### Step 3: Ask Claude to Interact with Unity
 
-3. Check MCP server logs in Claude Code output
+**Query the project:**
+```
+- "What scenes are in this Unity project?"
+- "List all C# scripts in Assets/Scripts"
+- "Show me the GameObjects in SynapseVisualization scene"
+```
 
-### Permission Denied
+**Analyze code:**
+```
+- "Explain what OrleansRestClient.cs does"
+- "What components are attached to the SynapseVisualizer GameObject?"
+```
 
-**Issue:** Claude Code cannot execute Unity MCP commands
+**Generate code:**
+```
+- "Create a new script to handle particle effects"
+- "Add a rotation animation to the spheres"
+```
 
-**Solutions:**
-1. Verify `.claude/settings.local.json` includes `"mcp__unity__*"` permission
-2. Approve Unity MCP server when prompted by Claude Code
+**Modify Unity assets:**
+```
+- "Update the sphere material to be metallic"
+- "Change the camera position in the scene"
+```
 
-## Parent Workspace Configuration
+## Server Configuration
 
-The parent workspace (`E:\sources\ToDelete`) also has Unity MCP configured at `.mcp.json` and enabled in `.claude/settings.local.json`:
+### Port (default: 8090)
 
+Change in Unity: `Tools > MCP Unity > Server Window > Port`
+
+Then update `.mcp.json`:
 ```json
-{
-  "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["unity"]
+"env": {
+  "UNITY_PORT": "8090"  // Change this
 }
 ```
 
-This allows Unity MCP to work across the entire workspace.
+### Request Timeout (default: 10 seconds)
+
+Change in Unity: `Tools > MCP Unity > Server Window > Request Timeout`
+
+Then update `.mcp.json`:
+```json
+"env": {
+  "UNITY_REQUEST_TIMEOUT": "10000"  // Milliseconds
+}
+```
+
+### Remote Connections
+
+To allow connections from other machines:
+
+1. In Unity: Enable `Allow Remote Connections` in Server Window
+2. Server binds to `0.0.0.0` instead of `localhost`
+
+## Troubleshooting
+
+### "MCP Unity tools not available in Claude Code"
+
+**Solutions:**
+1. Ensure Unity Editor is running
+2. Verify Unity MCP server is started: `Tools > MCP Unity > Server Window`
+3. Check status shows "Server Running"
+4. Restart Claude Code
+
+### "Failed to connect to Unity Editor"
+
+**Solutions:**
+1. Install Unity package (see "ACTION REQUIRED" above)
+2. Start Unity MCP server in Unity Editor
+3. Check firewall isn't blocking port 8090
+4. Verify in Unity Console for WebSocket errors
+
+### "Tools > MCP Unity menu not found"
+
+**Solutions:**
+1. Unity package not installed - follow installation steps above
+2. Restart Unity Editor after package installation
+3. Check Package Manager shows `MCP Unity` package
+
+### "WebSocket connection refused"
+
+**Solutions:**
+1. Unity Editor must be open with this project
+2. Server must be started: `Tools > MCP Unity > Server Window > Start Server`
+3. Check nothing else is using port 8090: `netstat -ano | findstr :8090`
+
+## Project Structure
+
+```
+UnityAssistant/
+├── .mcp.json                    # MCP server configuration
+├── .claude/
+│   └── settings.local.json      # Claude Code permissions
+├── Assets/
+│   ├── Scenes/
+│   │   └── SynapseVisualization.unity
+│   └── Scripts/
+│       ├── Orleans/
+│       │   └── OrleansRestClient.cs
+│       ├── Visualization/
+│       │   └── SynapseVisualizer.cs
+│       └── Testing/
+│           └── SynapseTestController.cs
+├── Packages/
+│   └── [mcp-unity will be installed here]
+└── UNITY_MCP_SETUP.md           # This file
+```
+
+## Integration with Orleans Visualization
+
+This project visualizes Orleans grains from the Assistant backend. With MCP Unity, Claude Code can now:
+
+- Modify visualization scripts
+- Adjust sphere and line rendering
+- Update UI components
+- Debug WebSocket communication with Orleans
+- Generate new visualization features
 
 ## Next Steps
 
-With Unity MCP enabled, you can now:
+1. ✅ MCP server configured
+2. ⏳ **Install Unity package** (follow steps above)
+3. ⏳ **Start Unity server** in Editor
+4. ⏳ **Test with Claude Code** by asking about the project
 
-1. **Ask Claude to analyze your Unity project:**
-   - "What scenes are in this project?"
-   - "Show me all GameObjects in the SynapseVisualization scene"
-   - "What scripts are attached to the SynapseVisualizer GameObject?"
+## Additional Resources
 
-2. **Generate Unity code:**
-   - "Create a script to rotate this GameObject"
-   - "Add a particle effect when spheres spawn"
+- **MCP Unity GitHub:** https://github.com/CoderGamester/mcp-unity
+- **Parent Workspace Setup:** `E:\sources\ToDelete\UNITY_MCP_SETUP.md`
+- **GitHub Repository:** https://github.com/LeftTwixWand/unity-orleans-visualization
 
-3. **Modify Unity assets:**
-   - "Update the material properties"
-   - "Change the camera position in the scene"
+---
 
-## Documentation
-
-- **Unity MCP Package:** `@modelcontextprotocol/server-unity`
-- **MCP Documentation:** https://modelcontextprotocol.io
-- **Claude Code MCP Guide:** https://github.com/anthropics/claude-code
-
-## Repository
-
-This configuration has been committed to:
-- **GitHub:** https://github.com/LeftTwixWand/unity-orleans-visualization
-- **Commit:** 01a3688
+**Updated:** 2026-01-13
+**Status:** Ready for Unity package installation and testing

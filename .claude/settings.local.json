@@ -1,7 +1,7 @@
 {
   "permissions": {
     "allow": [
-      "mcp__unity__*",
+      "mcp__mcp-unity__*",
       "Bash(git:*)",
       "Bash(dotnet:*)"
     ]

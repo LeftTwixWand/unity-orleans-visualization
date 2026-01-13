@@ -1,11 +1,14 @@
 {
   "mcpServers": {
-    "unity": {
-      "command": "npx",
+    "mcp-unity": {
+      "command": "node",
       "args": [
-        "-y",
-        "@modelcontextprotocol/server-unity"
-      ]
+        "E:\\sources\\ToDelete\\.mcp-unity\\Server~\\build\\index.js"
+      ],
+      "env": {
+        "UNITY_PORT": "8090",
+        "UNITY_REQUEST_TIMEOUT": "10000"
+      }
     }
   }
 }
