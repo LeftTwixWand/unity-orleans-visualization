@@ -46,7 +46,7 @@ public class OrleansRestClient : MonoBehaviour
 {
     public static OrleansRestClient Instance { get; private set; }
 
-    [SerializeField] private string baseUrl = "http://synapsevisualization.dev.localhost:5200";
+    [SerializeField] private string baseUrl = "https://synapsevisualization.dev.localhost:7200";
     [SerializeField] private float pollInterval = 2f;
 
     private HashSet<string> knownSynapses = new HashSet<string>();
@@ -102,10 +102,11 @@ public class OrleansRestClient : MonoBehaviour
 
     private IEnumerator GetActiveSynapses()
     {
-        string url = $"{baseUrl}/test/active";
+        string url = $"{baseUrl}/api/Visualization/active";
 
         using (UnityWebRequest request = UnityWebRequest.Get(url))
         {
+            request.certificateHandler = new AcceptAllCertificatesHandler();
             yield return request.SendWebRequest();
 
             if (request.result == UnityWebRequest.Result.Success)
@@ -161,10 +162,21 @@ public class OrleansRestClient : MonoBehaviour
 
     private IEnumerator ActivateSynapseCoroutine(string synapseId, Action<bool, string> callback)
     {
-        string url = $"{baseUrl}/test/activate/{synapseId}";
+        string url = $"{baseUrl}/api/Visualization/activate";
 
-        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        ActivateRequest activateRequest = new ActivateRequest
         {
+            synapseId = synapseId,
+            x = UnityEngine.Random.Range(-5f, 5f),
+            y = 0,
+            z = UnityEngine.Random.Range(-5f, 5f)
+        };
+
+        string jsonBody = JsonUtility.ToJson(activateRequest);
+
+        using (UnityWebRequest request = UnityWebRequest.Post(url, jsonBody, "application/json"))
+        {
+            request.certificateHandler = new AcceptAllCertificatesHandler();
             yield return request.SendWebRequest();
 
             if (request.result == UnityWebRequest.Result.Success)
@@ -190,10 +202,20 @@ public class OrleansRestClient : MonoBehaviour
 
     private IEnumerator TriggerCommunicationCoroutine(Action<bool, string> callback)
     {
-        string url = $"{baseUrl}/test/communicate";
+        string url = $"{baseUrl}/api/Visualization/send-message";
 
-        using (UnityWebRequest request = UnityWebRequest.Get(url))
+        SendMessageRequest sendRequest = new SendMessageRequest
         {
+            fromSynapseId = "test-synapse-1",
+            toSynapseId = "test-synapse-2",
+            message = "Hello from Unity"
+        };
+
+        string jsonBody = JsonUtility.ToJson(sendRequest);
+
+        using (UnityWebRequest request = UnityWebRequest.Post(url, jsonBody, "application/json"))
+        {
+            request.certificateHandler = new AcceptAllCertificatesHandler();
             yield return request.SendWebRequest();
 
             if (request.result == UnityWebRequest.Result.Success)
@@ -210,5 +232,30 @@ public class OrleansRestClient : MonoBehaviour
                 callback?.Invoke(false, request.error);
             }
         }
+    }
+}
+
+[Serializable]
+public class ActivateRequest
+{
+    public string synapseId;
+    public float x;
+    public float y;
+    public float z;
+}
+
+[Serializable]
+public class SendMessageRequest
+{
+    public string fromSynapseId;
+    public string toSynapseId;
+    public string message;
+}
+
+public class AcceptAllCertificatesHandler : CertificateHandler
+{
+    protected override bool ValidateCertificate(byte[] certificateData)
+    {
+        return true;
     }
 }
